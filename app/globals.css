@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+/*
+  Bazaar3D — тёплая «продуктовая» тема.
+  Палитра: cream (фоны), sage (оливково-шалфейный, основной акцент), terracotta (скидки, CTA),
+  apricot (мягкий оранжевый, подсветки), cocoa (тёплый коричневый, текст).
+  Шрифты: Onest — интерфейс и текст, Literata — заголовки и акценты (есть курсив и кириллица).
+*/
+
+@theme inline {
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-literata), Georgia, "Times New Roman", serif;
+}
+
+@theme {
+  --color-cream-50: #fffbf3;
+  --color-cream-100: #fbf5e9;
+  --color-cream-200: #f4ead7;
+  --color-cream-300: #eadcc3;
+  --color-cream-400: #dcc7a6;
+
+  --color-sage-50: #f1f4ea;
+  --color-sage-100: #e5ecd9;
+  --color-sage-200: #d0dcbd;
+  --color-sage-300: #b2c498;
+  --color-sage-500: #7f9a6b;
+  --color-sage-600: #63804f;
+  --color-sage-700: #4e6a3d;
+  --color-sage-800: #3d5231;
+  --color-sage-900: #2e3e26;
+
+  --color-terracotta-50: #fbefe8;
+  --color-terracotta-100: #f6ddd0;
+  --color-terracotta-300: #e3a184;
+  --color-terracotta-500: #c8623e;
+  --color-terracotta-600: #b0522f;
+  --color-terracotta-700: #8e4126;
+
+  --color-apricot-100: #fcebd6;
+  --color-apricot-200: #f8d7b0;
+  --color-apricot-300: #f2bc82;
+  --color-apricot-400: #eca45e;
+  --color-apricot-500: #df8a3c;
+
+  --color-cocoa-300: #bba692;
+  --color-cocoa-400: #9c8673;
+  --color-cocoa-500: #7b6554;
+  --color-cocoa-600: #5f4b3d;
+  --color-cocoa-700: #48372c;
+  --color-cocoa-800: #37291f;
+  --color-cocoa-900: #2a1f18;
+
+  --shadow-soft: 0 1px 2px rgb(72 55 44 / 0.05), 0 8px 24px -12px rgb(72 55 44 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(72 55 44 / 0.05), 0 22px 44px -20px rgb(72 55 44 / 0.35);
+  --shadow-float: 0 12px 40px -12px rgb(46 62 38 / 0.45);
+
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --animate-fade-up: fade-up 0.7s var(--ease-soft) both;
+  --animate-fade-in: fade-in 0.5s ease-out both;
+  --animate-float: float 8s ease-in-out infinite;
+  --animate-float-slow: float 12s ease-in-out infinite;
+  --animate-pop: pop 0.35s var(--ease-soft) both;
+  --animate-slide-up: slide-up 0.35s var(--ease-soft) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-10px) rotate(2deg);
+    }
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+    70% {
+      transform: scale(1.12);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+/* Маркерное выделение слова (как от руки) */
+@utility marker {
+  background-image: linear-gradient(
+    100deg,
+    transparent 2%,
+    color-mix(in oklab, var(--color-apricot-300) 75%, transparent) 4%,
+    color-mix(in oklab, var(--color-apricot-300) 60%, transparent) 96%,
+    transparent 98%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 0.58em;
+  background-position: 0 96%;
+  padding-inline: 0.08em;
+}
+
+/* Лёгкая бумажная фактура для тёплых секций */
+@utility paper-grain {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgb(242 188 130 / 0.16), transparent 42%),
+    radial-gradient(circle at 85% 0%, rgb(178 196 152 / 0.22), transparent 38%),
+    radial-gradient(rgb(72 55 44 / 0.035) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    18px 18px;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: var(--color-apricot-200);
+  color: var(--color-cocoa-900);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sage-600);
+  outline-offset: 2px;
+}
+
+/* Красивые тонкие скроллбары в панелях */
+.scroll-soft {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-cream-400) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
