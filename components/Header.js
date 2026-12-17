@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import ViewSwitch, { SwitchLinks } from "./ViewSwitch";
 import CartButton from "./CartButton";
 
 export default function Header() {
@@ -18,12 +20,9 @@ export default function Header() {
           </span>
         </Link>
         <nav className="flex items-center gap-1.5 sm:gap-3">
-          <Link
-            href="/catalog"
-            className="relative rounded-full px-4 py-2 text-sm font-medium text-cocoa-700 transition after:absolute after:inset-x-4 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-terracotta-500 after:transition-transform after:duration-300 hover:text-cocoa-900 hover:after:scale-x-100"
-          >
-            Каталог
-          </Link>
+          <Suspense fallback={<SwitchLinks />}>
+            <ViewSwitch />
+          </Suspense>
           <CartButton />
         </nav>
       </div>

@@ -8,7 +8,7 @@
 Рынок — Узбекистан, цены в сумах (UZS), интерфейс на русском.
 
 Стек: Next.js (App Router, JavaScript), Tailwind CSS, Neon Postgres (`@neondatabase/serverless`),
-Gemini (`@google/genai`), Stripe.
+Gemini (REST API), Stripe (REST API, тестовый режим).
 
 ## Структура
 
@@ -24,7 +24,21 @@ Gemini (`@google/genai`), Stripe.
 - `lib/tools/views.js` — компактные ответы для ИИ (товар, корзина, скидки, знания): общие для MCP и агентов
 - `lib/agents/shopper.js` — помощник покупателя (Gemini function calling, до 6 шагов с инструментами);
   маршрут `app/api/agent/shopper`, чат — `components/ShopperChat.js`. Корзину агент берёт только из cookie
-  покупателя; удаление — только с `confirmed: true` после явного «да»
+  покупателя; товары из `locate_product`/`add_to_cart` чат передаёт в `guideTo()` (подсветка и дорожка в 3D-зале); удаление — только с `confirmed: true` после явного «да»
+- `lib/tools/orders.js` — заказы и оплата: `createOrder` (пересчёт по базе, проверка остатков, заказ pending +
+  Stripe Checkout Session), `getOrder`, `markOrderPaid` (идемпотентно: paid + списание + очистка корзины одним SQL).
+  `lib/stripe.js` — Stripe REST через `fetch` (без SDK), валюта UZS в тийинах (×100), проверка подписи вебхука.
+  Маршруты: `app/api/checkout`, `app/api/stripe/webhook`; страницы `/checkout/success`, `/checkout/cancel`
+- `lib/tools/stats.js` — статистика продаж (только paid, дни по Asia/Tashkent): сводка, по дням, топ, категории, дефицит.
+  `lib/tools/admin.js` — правка товаров, скидки, список заказов. `lib/admin-auth.js` — вход в админку (cookie `bz_admin`).
+  Страницы `app/admin/` (вход + группа `(panel)`, каждая страница вызывает `requireAdminPage()` внутри Suspense),
+  API `app/api/admin/*` — всё через `adminRoute()` из `app/api/admin/guard.js`. Графики — recharts в `components/admin/Charts.js`
+- Магазин — группа `app/(shop)/` со своим layout (шапка, корзина, чат); корневой layout — только шрифты
+- `components/store/` — 3D-зал `/store`: `layout.js` (геометрия зала, расстановка товаров, столкновения, A*),
+  `shapes.js` (фигура/размер/цвет товара), `textures.js` (canvas-текстуры), `Hall.js`, `Products.js`, `Player.js`
+  (управление), `StoreExperience.js` (Canvas + связь с корзиной/помощником/кассой), `StoreHud.js` (корзина внизу, стрелки, ценник, состав, окно кассы), `StoreLoader.js` (`next/dynamic`, `ssr: false`).
+  Однотипные объекты — только через `useInstancedMesh` (`instancing.js`): матрицы заполняются при создании меша
+- `scripts/seed-orders.js` — `npm run seed:orders`: 120 демо-заказов за 30 дней (сессии `seed-orders-*`)
 - `lib/session.js` — id покупателя в cookie `bz_session` (только для Next.js)
 - Корзина на клиенте: `components/CartProvider.js` (`useCart()`), API — `app/api/cart/*`
 - `mcp/server.js` — MCP-сервер (stdio, `npm run mcp`), запускается обычным Node без Next.js:

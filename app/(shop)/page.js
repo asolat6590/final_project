@@ -17,7 +17,7 @@ export default function Home() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-terracotta-300 opacity-70" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-terracotta-500" />
             </span>
-            3D-зал скоро откроется
+            3D-зал уже открыт
           </span>
 
           <h1
@@ -36,18 +36,27 @@ export default function Home() {
             сложить продукты в корзину и оплатить на кассе. Цены в сумах, доставка по Узбекистану.
           </p>
 
-          <Link
-            href="/catalog"
-            className="group inline-flex animate-fade-up items-center gap-3 rounded-full bg-sage-700 py-3.5 pl-7 pr-3.5 text-base font-semibold text-cream-50 shadow-float transition duration-300 hover:-translate-y-0.5 hover:bg-sage-800"
-            style={{ animationDelay: "240ms" }}
-          >
-            Открыть каталог
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-cream-50/15 transition duration-300 group-hover:translate-x-1 group-hover:bg-apricot-300 group-hover:text-cocoa-900">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/catalog"
+              className="group inline-flex animate-fade-up items-center gap-3 rounded-full bg-sage-700 py-3.5 pl-7 pr-3.5 text-base font-semibold text-cream-50 shadow-float transition duration-300 hover:-translate-y-0.5 hover:bg-sage-800"
+              style={{ animationDelay: "240ms" }}
+            >
+              Открыть каталог
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-cream-50/15 transition duration-300 group-hover:translate-x-1 group-hover:bg-apricot-300 group-hover:text-cocoa-900">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </Link>
+            <Link
+              href="/store"
+              className="inline-flex animate-fade-up items-center gap-2 rounded-full px-6 py-3.5 text-base font-semibold text-cocoa-800 ring-1 ring-cocoa-300/60 transition duration-300 hover:-translate-y-0.5 hover:bg-cream-50 hover:ring-cocoa-400"
+              style={{ animationDelay: "300ms" }}
+            >
+              Войти в 3D-зал
+            </Link>
+          </div>
         </div>
 
         <div className="relative mx-auto w-full max-w-md animate-fade-up md:max-w-none" style={{ animationDelay: "200ms" }}>

@@ -57,7 +57,7 @@ const CHIP_STYLES = {
 };
 
 export default function ShopperChat() {
-  const { refreshCart, highlightProducts } = useCart();
+  const { refreshCart, highlightProducts, guideTo } = useCart();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -118,6 +118,11 @@ export default function ShopperChat() {
         .filter((a) => a.ok && ["add_to_cart", "locate_product", "get_product"].includes(a.tool))
         .flatMap((a) => a.productIds ?? []);
       if (ids.length) highlightProducts(ids);
+      // В 3D-зале: что помощник нашёл на полке (locate_product) или положил в корзину — подсветить и проводить.
+      const guideIds = actions
+        .filter((a) => a.ok && ["add_to_cart", "locate_product"].includes(a.tool))
+        .flatMap((a) => a.productIds ?? []);
+      if (guideIds.length) guideTo(guideIds);
     } catch (error) {
       setMessages((m) => [...m, { role: "assistant", text: error.message, error: true }].slice(-MAX_HISTORY));
     } finally {

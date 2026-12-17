@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getCart } from "@/lib/tools/cart";
-import { formatUzs } from "@/lib/tools/pricing";
 import { readSessionId } from "@/lib/session";
 import CartTotals from "@/components/CartTotals";
 import OrderItems from "@/components/OrderItems";
+import PayButton from "@/components/PayButton";
 import { Blob, Leaf } from "@/components/Decor";
 
 export const metadata = {
@@ -59,14 +59,7 @@ async function CheckoutContent() {
             Некоторых товаров на складе меньше, чем в корзине. Уменьшите количество в корзине.
           </p>
         )}
-        <button
-          type="button"
-          disabled
-          className="h-12 w-full cursor-not-allowed rounded-full bg-cream-300 text-sm font-semibold text-cocoa-500"
-        >
-          Оплатить {formatUzs(cart.totalUzs)}
-        </button>
-        <p className="text-center text-xs text-cocoa-400">Онлайн-оплата картой появится совсем скоро.</p>
+        <PayButton totalUzs={cart.totalUzs} disabled={cart.hasStockProblems} />
       </aside>
     </div>
   );

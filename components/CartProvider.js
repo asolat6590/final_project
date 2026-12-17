@@ -18,6 +18,8 @@ export function CartProvider({ children }) {
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   const [highlighted, setHighlighted] = useState(() => new Set());
+  // Товары, к которым помощник предложил провести в 3D-зале (не гаснет по таймеру, его закрывает покупатель).
+  const [guide, setGuide] = useState({ ids: [], at: 0 });
   const highlightTimer = useRef(null);
   const router = useRouter();
   const pathnameRef = useRef(null); // текущий адрес, его записывает <CartSync>
@@ -76,13 +78,14 @@ export function CartProvider({ children }) {
     [notify, router]
   );
 
+  // silent: без всплывающего сообщения (в 3D-зале товар сам «улетает» в корзину). Ошибки показываем всегда.
   const addItem = useCallback(
-    async (product, quantity = 1) => {
+    async (product, quantity = 1, { silent = false } = {}) => {
       const ok = await mutate(product.id, "/api/cart/items", {
         method: "POST",
         body: JSON.stringify({ productId: product.id, quantity }),
       });
-      if (ok) notify(`«${product.name}» в корзине`, "success");
+      if (ok && !silent) notify(`«${product.name}» в корзине`, "success");
       return ok;
     },
     [mutate, notify]
@@ -116,6 +119,9 @@ export function CartProvider({ children }) {
     highlightTimer.current = setTimeout(() => setHighlighted(new Set()), 10000);
   }, []);
 
+  const guideTo = useCallback((ids) => setGuide({ ids: [...new Set(ids)], at: Date.now() }), []);
+  const clearGuide = useCallback(() => setGuide({ ids: [], at: Date.now() }), []);
+
   const value = {
     cart,
     loaded,
@@ -129,6 +135,10 @@ export function CartProvider({ children }) {
     refreshCart,
     highlightProducts,
     isHighlighted: (productId) => highlighted.has(productId),
+    highlightedIds: [...highlighted],
+    guide,
+    guideTo,
+    clearGuide,
     quantityOf: (productId) => cart.items.find((i) => i.productId === productId)?.quantity ?? 0,
   };
 

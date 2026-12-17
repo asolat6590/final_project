@@ -10,6 +10,8 @@ import { z } from "zod";
 import { listProducts, getProduct, getActiveDiscounts, locateProduct } from "../lib/tools/catalog.js";
 import { addToCart, getCart, removeFromCart, CartError } from "../lib/tools/cart.js";
 import { searchKnowledge } from "../lib/tools/knowledge.js";
+import { createOrder, OrderError } from "../lib/tools/orders.js";
+import { StripeError } from "../lib/stripe.js";
 import { productSummary, productDetails, discountView, cartView, knowledgeView } from "../lib/tools/views.js";
 
 const DEFAULT_SESSION = "mcp-demo";
@@ -32,7 +34,8 @@ function tool(handler) {
     try {
       return await handler(args);
     } catch (error) {
-      if (error instanceof CartError) return fail(`${error.code}: ${error.message}`);
+      if (error instanceof CartError || error instanceof OrderError) return fail(`${error.code}: ${error.message}`);
+      if (error instanceof StripeError) return fail(`STRIPE_${error.code}: ${error.message}`);
       console.error("[bazaar3d-mcp]", error);
       return fail(`Internal error: ${error.message}`);
     }
@@ -171,6 +174,31 @@ server.registerTool(
   tool(async ({ session_id = DEFAULT_SESSION, product_id }) =>
     json(cartView(await removeFromCart(session_id, product_id), session_id))
   )
+);
+
+server.registerTool(
+  "create_checkout",
+  {
+    title: "Create checkout (Stripe payment link)",
+    description:
+      "Place an order from the shopper's cart and return a Stripe Checkout payment link (test mode, currency UZS). " +
+      "The total is recalculated on the server from database prices and stock is checked; the order is saved as pending " +
+      "and becomes paid only after Stripe confirms the payment. Give the returned checkout_url to the shopper. " +
+      "Each call creates a new order and a new link that expires in about an hour. " +
+      "Test card: 4242 4242 4242 4242, any future date, any CVC.",
+    inputSchema: { session_id: sessionIdSchema },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  },
+  tool(async ({ session_id = DEFAULT_SESSION }) => {
+    const order = await createOrder(session_id);
+    return json({
+      order_id: order.orderId,
+      status: "pending",
+      total_uzs: order.totalUzs,
+      checkout_url: order.checkoutUrl,
+      expires_at: order.expiresAt,
+    });
+  })
 );
 
 server.registerTool(

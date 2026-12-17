@@ -10,15 +10,20 @@
     "lint": "eslint",
     "seed": "node --env-file=.env.local scripts/seed.js",
     "mcp": "node mcp/server.js",
-    "index": "node --env-file=.env.local scripts/index.js"
+    "index": "node --env-file=.env.local scripts/index.js",
+    "seed:orders": "node --env-file=.env.local scripts/seed-orders.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@neondatabase/serverless": "^1.2.2",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "dotenv": "^18.0.10",
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "recharts": "^3.11.3",
+    "three": "^0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
