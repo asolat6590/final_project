@@ -27,13 +27,8 @@ export default function StoreExperience({ products, categories }) {
   const { addItem, cart, guide, clearGuide, quantityOf, isPending, openCart } = useCart();
   const layout = useMemo(() => buildLayout(products, categories), [products, categories]);
   const [isTouch] = useState(detectTouch);
-  const [lockFailed, setLockFailed] = useState(false);
-  const mode = isTouch || lockFailed ? "free" : "lock";
 
   const [phase, setPhase] = useState("intro"); // intro | inside
-  const [locked, setLocked] = useState(false);
-  const [unlockedAt, setUnlockedAt] = useState(0);
-  const [canResume, setCanResume] = useState(true);
   const [aim, setAim] = useState(null); // hitbox под прицелом
   const [selected, setSelected] = useState(null); // hitbox, выбранный тапом
   const [infoId, setInfoId] = useState(null);
@@ -48,7 +43,7 @@ export default function StoreExperience({ products, categories }) {
   const basketRef = useRef(null);
   const flyLayer = useRef(null);
 
-  const active = phase === "inside" && (mode === "free" || locked);
+  const active = phase === "inside";
   const focus = selected ?? aim; // товар, чей ценник показываем
   const infoProduct = infoId ? products.find((p) => p.id === infoId) : null;
 
@@ -59,7 +54,7 @@ export default function StoreExperience({ products, categories }) {
   // Последние значения — для обработчиков из цикла отрисовки и клавиатуры.
   const live = useRef({});
   useEffect(() => {
-    live.current = { aim, focus, guidePlacements, locked, checkoutOpen, infoId };
+    live.current = { aim, focus, guidePlacements, checkoutOpen, infoId };
   });
 
   /** Анимация: кружок цвета товара летит дугой от полки в корзину внизу экрана. */
@@ -113,20 +108,7 @@ export default function StoreExperience({ products, categories }) {
     if (targets?.length && player.current?.goToNearest(targets)) setSelected(null);
   }, []);
 
-  const resume = useCallback(() => {
-    if (mode !== "lock") return;
-    player.current?.lock().then((ok) => {
-      if (!ok && Date.now() - unlockedAt > 1500) {
-        setLockFailed(true);
-        setPhase("inside");
-      }
-    });
-  }, [mode, unlockedAt]);
-
-  const closeCheckout = useCallback(() => {
-    setCheckoutOpen(false);
-    resume();
-  }, [resume]);
+  const closeCheckout = useCallback(() => setCheckoutOpen(false), []);
 
   const events = useMemo(
     () => ({
@@ -143,37 +125,19 @@ export default function StoreExperience({ products, categories }) {
       onSelect: (hb) => setSelected(hb),
       onZone: setZone,
       onNearCheckout: (near) => {
-        // Подошли к кассе — открываем окно оплаты (и отпускаем мышь, чтобы можно было нажать «Оплатить»).
+        // Подошли к кассе — открываем окно оплаты.
         if (near) {
           setCheckoutOpen(true);
           setSelected(null);
           setInfoId(null);
-          if (document.pointerLockElement) document.exitPointerLock();
         }
       },
       onGuide: guideMe,
-      onLockChange: (isLocked) => {
-        setLocked(isLocked);
-        if (isLocked) {
-          setPhase("inside");
-        } else {
-          setAim(null);
-          setUnlockedAt(Date.now());
-          setCanResume(false);
-        }
-      },
     }),
     [take, guideMe]
   );
 
-  // Браузер не даёт снова захватить мышь сразу после Esc — кнопка «Продолжить» ждёт секунду.
-  useEffect(() => {
-    if (!unlockedAt) return;
-    const t = setTimeout(() => setCanResume(true), 1100);
-    return () => clearTimeout(t);
-  }, [unlockedAt]);
-
-  // Esc закрывает карточку состава и окно кассы (в режиме без захвата мыши).
+  // Esc закрывает карточку состава и ценник выбранного товара.
   useEffect(() => {
     const onKey = (e) => {
       if (e.code !== "Escape") return;
@@ -211,12 +175,6 @@ export default function StoreExperience({ products, categories }) {
     };
   }, [layout]);
 
-  function enter() {
-    if (mode === "lock") resume();
-    else setPhase("inside");
-  }
-
-  const paused = mode === "lock" && !locked && !checkoutOpen;
   const nearestGuide = guidePlacements[0];
   const setKey = useCallback((code, down) => player.current?.setKey(code, down), []);
 
@@ -228,13 +186,12 @@ export default function StoreExperience({ products, categories }) {
         camera={{ fov: 70, near: 0.05, far: 40, position: [START.x, EYE_HEIGHT, START.z] }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
         style={{ touchAction: "none" }}
-        className={mode === "free" && phase === "inside" ? "cursor-grab active:cursor-grabbing" : ""}
+        className={phase === "inside" ? "cursor-grab active:cursor-grabbing" : ""}
       >
         <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(maxDpr)} flipflops={3} onFallback={() => setDpr(1)} />
         <StoreScene
           ref={player}
           layout={layout}
-          mode={mode}
           active={active && !checkoutOpen}
           events={events}
           aim={aim}
@@ -255,7 +212,7 @@ export default function StoreExperience({ products, categories }) {
           </div>
 
           {/* Прицел */}
-          {(mode === "free" || locked) && !checkoutOpen && (
+          {!checkoutOpen && (
             <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
               <div className={`h-2.5 w-2.5 rounded-full border-2 transition duration-150 ${aim ? "scale-150 border-apricot-300 bg-apricot-300/40" : "border-cream-50/90 bg-cocoa-900/20"}`} />
             </div>
@@ -277,13 +234,9 @@ export default function StoreExperience({ products, categories }) {
                     : guidePlacements.map((pl) => pl.product.name).join(", ")}
                 </span>
               </span>
-              {mode === "lock" && locked ? (
-                <span className="shrink-0 rounded-full bg-cream-50/15 px-2.5 py-1 text-xs">G — отвести</span>
-              ) : (
-                <button type="button" onClick={guideMe} className="shrink-0 rounded-full bg-terracotta-500 px-3.5 py-1.5 text-xs font-semibold transition hover:bg-terracotta-600">
-                  Отвести меня
-                </button>
-              )}
+              <button type="button" onClick={guideMe} className="shrink-0 rounded-full bg-terracotta-500 px-3.5 py-1.5 text-xs font-semibold transition hover:bg-terracotta-600">
+                Отвести меня
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -305,7 +258,6 @@ export default function StoreExperience({ products, categories }) {
             <PriceTag
               product={focus.placement.product}
               inCart={quantityOf(focus.placement.product.id)}
-              lockMode={mode === "lock"}
               pending={isPending(focus.placement.product.id)}
               onTake={() => take(focus)}
               onInfo={() => setInfoId(focus.placement.product.id)}
@@ -315,63 +267,50 @@ export default function StoreExperience({ products, categories }) {
 
           {infoProduct && !checkoutOpen && <InfoCard product={infoProduct} location={infoProduct.location} onClose={() => setInfoId(null)} />}
 
-          {mode === "free" && !checkoutOpen && <DPad onKey={setKey} />}
+          {!checkoutOpen && <DPad onKey={setKey} />}
 
-          <Basket ref={basketRef} cart={cart} bump={bump} onOpen={openCart} clickable={!(mode === "lock" && locked)} />
+          <Basket ref={basketRef} cart={cart} bump={bump} onOpen={openCart} clickable />
 
-          {lockFailed && !isTouch && !infoProduct && (
-            <div className="pointer-events-none absolute right-3 top-14 hidden max-w-[260px] animate-fade-in rounded-2xl bg-cocoa-900/75 px-3.5 py-2 text-xs text-cream-50 backdrop-blur sm:right-5 sm:top-5 sm:block">
-              Мышь не захватилась: смотрите перетаскиванием, ходите стрелками или WASD, I — состав
-            </div>
-          )}
         </>
       )}
 
       {fps != null && (
-        <div className="pointer-events-none absolute bottom-20 right-3 rounded-full bg-cocoa-900/80 px-3 py-1 font-mono text-xs text-cream-50">{fps} FPS</div>
+        <div className="pointer-events-none absolute bottom-20 left-3 rounded-full bg-cocoa-900/80 px-3 py-1 font-mono text-xs text-cream-50">{fps} FPS</div>
       )}
 
       {checkoutOpen && <CheckoutModal cart={cart} onClose={closeCheckout} />}
 
-      {/* Подсказка перед входом и пауза */}
-      {(phase === "intro" || paused) && (
+      {/* Подсказка перед входом */}
+      {phase === "intro" && (
         <div className="absolute inset-0 z-20 flex animate-fade-in items-center justify-center bg-cocoa-900/35 p-4 backdrop-blur-[2px]">
           <div className="w-full max-w-md animate-fade-up rounded-[28px] bg-cream-50 p-6 shadow-float sm:p-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sage-600">{phase === "intro" ? "3D-зал" : "Пауза"}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sage-600">3D-зал</p>
             <h2 className="mt-1 font-display text-2xl font-semibold text-cocoa-900 sm:text-3xl">
-              {phase === "intro" ? (
-                <>
-                  Добро пожаловать <em className="font-normal italic text-terracotta-500">в зал</em>
-                </>
-              ) : (
-                "Вы вышли из обзора"
-              )}
+              Добро пожаловать <em className="font-normal italic text-terracotta-500">в зал</em>
             </h2>
             <ul className="mt-4 space-y-2 text-sm text-cocoa-700">
-              {mode === "free" ? (
+              {isTouch ? (
                 <>
-                  <Hint k="Стрелки на экране">идти вперёд, назад, вбок</Hint>
+                  <Hint k="Стрелки справа">идти вперёд, назад, вбок</Hint>
                   <Hint k="Тап по полу">идти туда (стеллажи обойдём сами)</Hint>
                   <Hint k="Свайп">посмотреть вокруг</Hint>
                   <Hint k="Тап по товару">ценник, «В корзину», состав</Hint>
                 </>
               ) : (
                 <>
-                  <Hint k="W A S D / ↑ ↓">идти</Hint>
-                  <Hint k="Мышь · ← →">смотреть и поворачивать</Hint>
-                  <Hint k="Клик или E">товар под прицелом — в корзину</Hint>
-                  <Hint k="I">состав товара</Hint>
-                  <Hint k="Esc">пауза: корзина, чат</Hint>
+                  <Hint k="Тянуть мышью">посмотреть вокруг (влево — налево)</Hint>
+                  <Hint k="W A S D / стрелки">идти; стрелки справа на экране — тоже</Hint>
+                  <Hint k="Клик по полу">идти туда (стеллажи обойдём сами)</Hint>
+                  <Hint k="Клик по товару · E">ценник, «В корзину»; I — состав</Hint>
                 </>
               )}
             </ul>
             <button
               type="button"
-              onClick={enter}
-              disabled={phase === "inside" && !canResume}
-              className="mt-6 h-12 w-full rounded-full bg-sage-700 text-sm font-semibold text-cream-50 shadow-soft transition duration-300 hover:-translate-y-0.5 hover:bg-sage-800 disabled:translate-y-0 disabled:opacity-60"
+              onClick={() => setPhase("inside")}
+              className="mt-6 h-12 w-full rounded-full bg-sage-700 text-sm font-semibold text-cream-50 shadow-soft transition duration-300 hover:-translate-y-0.5 hover:bg-sage-800"
             >
-              {phase === "intro" ? "Войти в зал" : canResume ? "Продолжить" : "Секунду…"}
+              Войти в зал
             </button>
             <p className="mt-3 text-center text-xs text-cocoa-400">Касса — в конце зала: подойдите, и откроется оплата</p>
           </div>

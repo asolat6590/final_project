@@ -1,0 +1,434 @@
+[
+  {
+    "product": "Картофель",
+    "file": "/products/potato.webp",
+    "title": "Patates.jpg",
+    "author": "Scott Bauer, USDA ARS",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Patates.jpg"
+  },
+  {
+    "product": "Помидоры тепличные",
+    "file": "/products/tomato.webp",
+    "title": "Tomato je.jpg",
+    "author": "Softeis",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Tomato_je.jpg"
+  },
+  {
+    "product": "Огурцы",
+    "file": "/products/cucumber.webp",
+    "title": "Cucumbers",
+    "author": "La Grande Farmers' Market",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://www.flickr.com/photos/37884983@N03/3631007807"
+  },
+  {
+    "product": "Лук репчатый",
+    "file": "/products/onion.webp",
+    "title": "Mixed onions.jpg",
+    "author": "Colin",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mixed_onions.jpg"
+  },
+  {
+    "product": "Морковь жёлтая",
+    "file": "/products/carrot-yellow.webp",
+    "title": "Limburg Yellow Carrot",
+    "author": "conall..",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://www.flickr.com/photos/16176711@N02/52235170567"
+  },
+  {
+    "product": "Яблоки",
+    "file": "/products/apple.webp",
+    "title": "Pink lady and cross section.jpg",
+    "author": "fir0002 (flagstaffotos)",
+    "license": "GFDL 1.2",
+    "licenseUrl": "http://www.gnu.org/licenses/old-licenses/fdl-1.2.html",
+    "source": "https://commons.wikimedia.org/wiki/File:Pink_lady_and_cross_section.jpg"
+  },
+  {
+    "product": "Бананы",
+    "file": "/products/banana.webp",
+    "title": "Bananavarieties.jpg",
+    "author": "TimothyPilgrim",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Bananavarieties.jpg"
+  },
+  {
+    "product": "Гранаты",
+    "file": "/products/pomegranate.webp",
+    "title": "Ripe Colorful Pomegranate Fruit on Tree Branch",
+    "author": "Ms. June Franks",
+    "license": "Public domain 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://www.flickr.com/photos/137705051@N07/22704826703"
+  },
+  {
+    "product": "Молоко 3,2%",
+    "file": "/products/milk.webp",
+    "title": "Glass of Milk (33657535532).jpg",
+    "author": "NIAID",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Glass_of_Milk_(33657535532).jpg"
+  },
+  {
+    "product": "Кефир",
+    "file": "/products/kefir.webp",
+    "title": "Kefir in a glass.JPG",
+    "author": "Quijote at Russian Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kefir_in_a_glass.JPG"
+  },
+  {
+    "product": "Катык",
+    "file": "/products/katyk.webp",
+    "title": "Qatiq from Azerbaijan.jpg",
+    "author": "Irada",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Qatiq_from_Azerbaijan.jpg"
+  },
+  {
+    "product": "Сметана",
+    "file": "/products/smetana.webp",
+    "title": "Smietana.JPG",
+    "author": "Dobromila",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Smietana.JPG"
+  },
+  {
+    "product": "Масло сливочное",
+    "file": "/products/butter.webp",
+    "title": "Président — beurre 250 g",
+    "author": "Open Food Facts contributors",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://world.openfoodfacts.org/product/3155251205500"
+  },
+  {
+    "product": "Сыр Гауда",
+    "file": "/products/gouda.webp",
+    "title": "Chesses gouda affinage.JPG",
+    "author": "Alpha.prim",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Chesses_gouda_affinage.JPG"
+  },
+  {
+    "product": "Творог",
+    "file": "/products/tvorog.webp",
+    "title": "Skimmed milk quark on spoon.jpg",
+    "author": "SKopp",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Skimmed_milk_quark_on_spoon.jpg"
+  },
+  {
+    "product": "Йогурт детский",
+    "file": "/products/yogurt-kids.webp",
+    "title": "Joghurt.jpg",
+    "author": "Rainer Zenz",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Joghurt.jpg"
+  },
+  {
+    "product": "Говядина мякоть",
+    "file": "/products/beef.webp",
+    "title": "Standing-rib-roast.jpg",
+    "author": "Michael C. Berch, aka MCB at en.wikipedia",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:Standing-rib-roast.jpg"
+  },
+  {
+    "product": "Баранина",
+    "file": "/products/lamb.webp",
+    "title": "Lamb meat (1).jpg",
+    "author": "Sevela.p",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lamb_meat_(1).jpg"
+  },
+  {
+    "product": "Курица целая",
+    "file": "/products/chicken-whole.webp",
+    "title": "Whole raw chicken - Japan Dec 22 2019.jpeg",
+    "author": "Nesnad",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Whole_raw_chicken_-_Japan_Dec_22_2019.jpeg"
+  },
+  {
+    "product": "Куриное филе",
+    "file": "/products/chicken-fillet.webp",
+    "title": "RawChickenBreast",
+    "author": "YoAmes",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source": "https://www.flickr.com/photos/24013072@N05/4304795131"
+  },
+  {
+    "product": "Фарш говяжий",
+    "file": "/products/beef-mince.webp",
+    "title": "Hackfleisch-1.jpg",
+    "author": "Rainer Zenz",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Hackfleisch-1.jpg"
+  },
+  {
+    "product": "Казы",
+    "file": "/products/kazy.webp",
+    "title": "'Horse meat sausages' in Chorsu Bazaar.jpg",
+    "author": "Rudolph.A.furtado",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:%27Horse_meat_sausages%27_in_Chorsu_Bazaar.jpg"
+  },
+  {
+    "product": "Колбаса докторская",
+    "file": "/products/doktorskaya.webp",
+    "title": "Докторская колбаса 02.jpg",
+    "author": "Pannet",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BA%D1%82%D0%BE%D1%80%D1%81%D0%BA%D0%B0%D1%8F_%D0%BA%D0%BE%D0%BB%D0%B1%D0%B0%D1%81%D0%B0_02.jpg"
+  },
+  {
+    "product": "Сосиски куриные",
+    "file": "/products/sausages.webp",
+    "title": "Wiener Wuerstchen (fcm).jpg",
+    "author": "Frank C. Müller",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Wiener_Wuerstchen_(fcm).jpg"
+  },
+  {
+    "product": "Рис девзира",
+    "file": "/products/rice-devzira.webp",
+    "title": "Красная девзира.jpg",
+    "author": "Tockman",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_%D0%B4%D0%B5%D0%B2%D0%B7%D0%B8%D1%80%D0%B0.jpg"
+  },
+  {
+    "product": "Мука пшеничная",
+    "file": "/products/flour.webp",
+    "title": "Rye Flour (5811761026).jpg",
+    "author": "Veganbaking.net from USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rye_Flour_(5811761026).jpg"
+  },
+  {
+    "product": "Масло подсолнечное",
+    "file": "/products/sunflower-oil.webp",
+    "title": "бунге-снг, олейна, олейна-классическая — Олейна &quot;Классическая&quot; 1 L",
+    "author": "Open Food Facts contributors",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://world.openfoodfacts.org/product/4607083550482"
+  },
+  {
+    "product": "Сахар-песок",
+    "file": "/products/sugar.webp",
+    "title": "Sucre blanc cassonade complet rapadura.jpg",
+    "author": "Romain Behar",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Sucre_blanc_cassonade_complet_rapadura.jpg"
+  },
+  {
+    "product": "Макароны спагетти",
+    "file": "/products/spaghetti.webp",
+    "title": "Pasta.jpg",
+    "author": "Daniel K. Gebhart",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:Pasta.jpg"
+  },
+  {
+    "product": "Гречка",
+    "file": "/products/buckwheat.webp",
+    "title": "Grechka.jpg",
+    "author": "Kagor",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Grechka.jpg"
+  },
+  {
+    "product": "Нут",
+    "file": "/products/chickpeas.webp",
+    "title": "Chickpea.jpg",
+    "author": "автор не указан",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Chickpea.jpg"
+  },
+  {
+    "product": "Чай зелёный",
+    "file": "/products/green-tea.webp",
+    "title": "Green tea 3 appearances.jpg",
+    "author": "Alessandro Martini",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Green_tea_3_appearances.jpg"
+  },
+  {
+    "product": "Вода питьевая",
+    "file": "/products/water.webp",
+    "title": "Water Bottle (51308317077).jpg",
+    "author": "Alabama Extension",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Water_Bottle_(51308317077).jpg"
+  },
+  {
+    "product": "Минеральная вода",
+    "file": "/products/mineral-water.webp",
+    "title": "Stilles Mineralwasser.jpg",
+    "author": "Walter J. Pilsak, Waldsassen, Germany",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Stilles_Mineralwasser.jpg"
+  },
+  {
+    "product": "Coca-Cola, 1,5",
+    "file": "/products/coca-cola.webp",
+    "title": "Coca-Cola — Coca Cola Original Taste 1.5L 1.5 L",
+    "author": "Open Food Facts contributors",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://world.openfoodfacts.org/product/5449000000439"
+  },
+  {
+    "product": "Coca-Cola Zero",
+    "file": "/products/coca-cola-zero.webp",
+    "title": "xx:coca-cola — COKE ZERO 1.5L 1.5L",
+    "author": "Open Food Facts contributors",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://world.openfoodfacts.org/product/0480198111664"
+  },
+  {
+    "product": "Сок яблочный",
+    "file": "/products/apple-juice.webp",
+    "title": "Apfelsaft im Glas.jpg",
+    "author": "Verband der deutschen Fruchtsaftindustrie e.V.",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Apfelsaft_im_Glas.jpg"
+  },
+  {
+    "product": "Холодный чай",
+    "file": "/products/iced-tea.webp",
+    "title": "Iced Tea from flickr.jpg",
+    "author": "Melissa Doroquez",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Iced_Tea_from_flickr.jpg"
+  },
+  {
+    "product": "Айран",
+    "file": "/products/ayran.webp",
+    "title": "Fresh ayran.jpg",
+    "author": "Mavigogun",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fresh_ayran.jpg"
+  },
+  {
+    "product": "Сок детский",
+    "file": "/products/juice-kids.webp",
+    "title": "Apple juice with 3apples.jpg",
+    "author": "Flunse (Patrick Geltinger)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Apple_juice_with_3apples.jpg"
+  },
+  {
+    "product": "Шоколад молочный",
+    "file": "/products/milka.webp",
+    "title": "xx:milka — milka alpine milk 90g",
+    "author": "Open Food Facts contributors",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://world.openfoodfacts.org/product/7622202273452"
+  },
+  {
+    "product": "Kinder Chocolate",
+    "file": "/products/kinder.webp",
+    "title": "xx:kinder — Chocolate 150 g",
+    "author": "Open Food Facts contributors",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://world.openfoodfacts.org/product/4008400203829"
+  },
+  {
+    "product": "Snickers",
+    "file": "/products/snickers.webp",
+    "title": "xx:Snickers — Snickers ",
+    "author": "Open Food Facts contributors",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://world.openfoodfacts.org/product/0040000002635"
+  },
+  {
+    "product": "Чипсы",
+    "file": "/products/lays.webp",
+    "title": "xx:lay-s — Lays Sour Cream and Onion 50",
+    "author": "Open Food Facts contributors",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://world.openfoodfacts.org/product/1200108000585"
+  },
+  {
+    "product": "Халва",
+    "file": "/products/halva.webp",
+    "title": "Orient sweets (special halva) Samarkand, Siyab.jpg",
+    "author": "Shuhrenataxmedov",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Orient_sweets_(special_halva)_Samarkand,_Siyab.jpg"
+  },
+  {
+    "product": "Парварда",
+    "file": "/products/parvarda.webp",
+    "title": "Парварда.jpg",
+    "author": "Ефремов Олег",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B0%D1%80%D0%B2%D0%B0%D1%80%D0%B4%D0%B0.jpg"
+  },
+  {
+    "product": "Изюм",
+    "file": "/products/raisins.webp",
+    "title": "Raisins 01.jpg",
+    "author": "Paweł Kuźniar (Jojo_1, Jojo)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Raisins_01.jpg"
+  },
+  {
+    "product": "Курага",
+    "file": "/products/dried-apricots.webp",
+    "title": "Ab food 04.jpg",
+    "author": "Andrey Butko",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ab_food_04.jpg"
+  }
+]

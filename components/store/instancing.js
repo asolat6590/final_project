@@ -15,13 +15,13 @@ const tmp = {
   c: new THREE.Color(),
 };
 
-/** items: [{ p: [x,y,z], s: [sx,sy,sz], c: "#hex", ry?, rz? }] */
+/** items: [{ p: [x,y,z], s: [sx,sy,sz], c: "#hex", rx?, ry?, rz? }] — наклон rx в своих осях, затем поворот ry. */
 export function useInstancedMesh(geometry, material, items) {
   const mesh = useMemo(() => {
     const m = new THREE.InstancedMesh(geometry, material, Math.max(items.length, 1));
     m.count = items.length;
     items.forEach((it, i) => {
-      tmp.q.setFromEuler(tmp.e.set(0, it.ry ?? 0, it.rz ?? 0));
+      tmp.q.setFromEuler(tmp.e.set(it.rx ?? 0, it.ry ?? 0, it.rz ?? 0, "YXZ"));
       tmp.m.compose(tmp.p.set(...it.p), tmp.q, tmp.s.set(...it.s));
       m.setMatrixAt(i, tmp.m);
       m.setColorAt(i, tmp.c.set(it.c));

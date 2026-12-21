@@ -5,12 +5,16 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { formatUzs } from "@/lib/tools/pricing";
 import { Card } from "./ui";
+import ProductEditor from "./ProductEditor";
 
 const LOW_STOCK = 10;
 
-// Поиск по названию, бренду и категории; правка цены и остатка в строке.
-export default function ProductsTable({ products }) {
+// Поиск по названию, бренду и категории; правка цены и остатка в строке;
+// «Добавить товар» и «Изменить» открывают окно со всеми полями и фото.
+export default function ProductsTable({ products, categories }) {
   const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState(null); // null | "new" | товар
+  const [notice, setNotice] = useState("");
   const [onlyLow, setOnlyLow] = useState(false);
   const q = query.trim().toLowerCase();
   const rows = useMemo(
@@ -45,7 +49,25 @@ export default function ProductsTable({ products }) {
           Только заканчивающиеся
         </label>
         <span className="text-sm text-cocoa-400">{rows.length} из {products.length}</span>
+        <button
+          type="button"
+          onClick={() => setEditing("new")}
+          className="ml-auto inline-flex h-11 items-center gap-2 rounded-full bg-sage-700 px-5 text-sm font-semibold text-cream-50 shadow-soft transition hover:bg-sage-800"
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Добавить товар
+        </button>
       </div>
+      {notice && (
+        <div role="status" className="flex animate-fade-in items-center justify-between gap-3 border-b border-cream-200 bg-sage-50 px-4 py-2.5 text-sm text-sage-800">
+          <span>✓ {notice}</span>
+          <button type="button" onClick={() => setNotice("")} className="text-xs text-sage-700 hover:underline">
+            Скрыть
+          </button>
+        </div>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[820px] text-sm">
           <thead>
@@ -60,17 +82,29 @@ export default function ProductsTable({ products }) {
           </thead>
           <tbody className="divide-y divide-cream-200">
             {rows.map((p) => (
-              <ProductRow key={p.id} product={p} />
+              <ProductRow key={p.id} product={p} onEdit={() => setEditing(p)} />
             ))}
           </tbody>
         </table>
         {rows.length === 0 && <p className="px-4 py-12 text-center text-sm text-cocoa-400">Ничего не нашлось</p>}
       </div>
+      {editing && (
+        <ProductEditor
+          key={editing === "new" ? "new" : editing.id}
+          product={editing === "new" ? null : editing}
+          categories={categories}
+          onClose={() => setEditing(null)}
+          onDone={(message) => {
+            setEditing(null);
+            setNotice(message);
+          }}
+        />
+      )}
     </Card>
   );
 }
 
-function ProductRow({ product }) {
+function ProductRow({ product, onEdit }) {
   const router = useRouter();
   const [price, setPrice] = useState(String(product.priceUzs));
   const [stock, setStock] = useState(String(product.stock));
@@ -162,6 +196,15 @@ function ProductRow({ product }) {
         <div className="flex items-center justify-end gap-2">
           {state.error && <span className="max-w-48 text-xs text-terracotta-700">{state.error}</span>}
           {state.saved && <span className="animate-fade-in text-xs font-medium text-sage-700">Сохранено ✓</span>}
+          {!dirty && !state.saved && (
+            <button
+              type="button"
+              onClick={onEdit}
+              className="rounded-full px-3 py-1.5 text-xs font-medium text-sage-700 transition hover:bg-sage-50"
+            >
+              Изменить
+            </button>
+          )}
           {dirty && (
             <>
               <button type="button" onClick={reset} className="rounded-full px-3 py-1.5 text-xs text-cocoa-500 transition hover:bg-cream-200">

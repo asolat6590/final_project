@@ -1,9 +1,13 @@
+import { after } from "next/server";
 import { adminRoute, readJson } from "../../guard";
-import { updateProduct } from "@/lib/tools/admin";
+import { touchesKnowledge, updateProduct } from "@/lib/tools/admin";
+import { refreshKnowledge } from "../refresh";
 
-/** PATCH /api/admin/products/:id { priceUzs?, stock? } — изменить цену и/или остаток. */
+/** PATCH /api/admin/products/:id — изменить любые поля товара (только переданные): цену, остаток, название, картинку… */
 export const PATCH = adminRoute(async (request, { params }) => {
   const { id } = await params;
-  const { priceUzs, stock } = await readJson(request);
-  return { product: await updateProduct(id, { priceUzs, stock }) };
+  const input = await readJson(request);
+  const product = await updateProduct(id, input);
+  if (touchesKnowledge(input)) after(refreshKnowledge);
+  return { product };
 });

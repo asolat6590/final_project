@@ -55,7 +55,7 @@ export const Basket = forwardRef(function Basket({ cart, bump, onOpen, clickable
   );
 });
 
-/** Экранные стрелки: удерживайте, чтобы идти. ◀ ▶ — шаг вбок. */
+/** Экранные стрелки справа внизу (над кнопкой чата): удерживайте, чтобы идти. ◀ ▶ — шаг вбок. */
 export function DPad({ onKey }) {
   const hold = (code) => ({
     onPointerDown: (e) => {
@@ -80,7 +80,7 @@ export function DPad({ onKey }) {
     </svg>
   );
   return (
-    <div className="pointer-events-auto absolute bottom-20 left-3 z-10 grid grid-cols-3 gap-1.5 sm:bottom-6 sm:left-5" aria-label="Стрелки движения">
+    <div className="pointer-events-auto absolute bottom-24 right-3 z-10 grid grid-cols-3 gap-1.5 sm:right-5" aria-label="Стрелки движения">
       <span />
       <button type="button" aria-label="Вперёд" className={btn} {...hold("KeyW")}>
         {arrow(0)}
@@ -100,7 +100,7 @@ export function DPad({ onKey }) {
 }
 
 /** Всплывающий ценник товара под прицелом / выбранного тапом. */
-export function PriceTag({ product, inCart, lockMode, pending, onTake, onInfo, onClose }) {
+export function PriceTag({ product, inCart, pending, onTake, onInfo, onClose }) {
   const sale = Boolean(product.discount);
   return (
     <div
@@ -128,11 +128,6 @@ export function PriceTag({ product, inCart, lockMode, pending, onTake, onInfo, o
       {inCart > 0 && <p className="mt-0.5 text-xs font-medium text-sage-800">В корзине: {formatQuantity(inCart, product.unit)}</p>}
       {product.stock <= 0 ? (
         <p className="mt-2 text-xs font-semibold text-terracotta-700">Нет в наличии</p>
-      ) : lockMode ? (
-        <p className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold text-cocoa-700">
-          <kbd className="rounded-md bg-black/10 px-1.5 py-0.5">Клик / E</kbd> в корзину
-          <kbd className="ml-1 rounded-md bg-black/10 px-1.5 py-0.5">I</kbd> состав
-        </p>
       ) : (
         <div className="mt-2.5 flex gap-2">
           <button

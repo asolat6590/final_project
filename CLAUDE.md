@@ -30,13 +30,16 @@ Gemini (REST API), Stripe (REST API, тестовый режим).
   `lib/stripe.js` — Stripe REST через `fetch` (без SDK), валюта UZS в тийинах (×100), проверка подписи вебхука.
   Маршруты: `app/api/checkout`, `app/api/stripe/webhook`; страницы `/checkout/success`, `/checkout/cancel`
 - `lib/tools/stats.js` — статистика продаж (только paid, дни по Asia/Tashkent): сводка, по дням, топ, категории, дефицит.
-  `lib/tools/admin.js` — правка товаров, скидки, список заказов. `lib/admin-auth.js` — вход в админку (cookie `bz_admin`).
+  `lib/tools/admin.js` — создание и правка товаров (`createProduct`, `updateProduct`, авторасстановка по полкам `findPlace`), скидки, список заказов.
+  `lib/tools/images.js` — фото из админки: `sharp` → WebP 600×600 в Neon (`product_images`), `/api/images/:id`; в `image_url` товара допустимы только свои адреса (`isAllowedImageUrl`). `lib/admin-auth.js` — вход в админку (cookie `bz_admin`).
   Страницы `app/admin/` (вход + группа `(panel)`, каждая страница вызывает `requireAdminPage()` внутри Suspense),
   API `app/api/admin/*` — всё через `adminRoute()` из `app/api/admin/guard.js`. Графики — recharts в `components/admin/Charts.js`
 - Магазин — группа `app/(shop)/` со своим layout (шапка, корзина, чат); корневой layout — только шрифты
 - `components/store/` — 3D-зал `/store`: `layout.js` (геометрия зала, расстановка товаров, столкновения, A*),
-  `shapes.js` (фигура/размер/цвет товара), `textures.js` (canvas-текстуры), `Hall.js`, `Products.js`, `Player.js`
-  (управление), `StoreExperience.js` (Canvas + связь с корзиной/помощником/кассой), `StoreHud.js` (корзина внизу, стрелки, ценник, состав, окно кассы), `StoreLoader.js` (`next/dynamic`, `ssr: false`).
+  `shapes.js` (вид товара: `lookFor` — вырезанная с белого фона упаковка «card» в реальный размер, мясо в лотках «tray»,
+  фрукты/овощи горкой; регулярки по названию — с началом слова, иначе «йогурт» ловит «огур»), `cutout.js` (вырезание фона фото),
+  `textures.js` (canvas-текстуры, `loadProductImages`), `Hall.js`, `Products.js`, `Player.js`
+  (управление без захвата курсора: тянуть мышью — смотреть, влево = налево; палец — «тащит картинку»), `StoreExperience.js` (Canvas + связь с корзиной/помощником/кассой), `StoreHud.js` (корзина внизу, стрелки, ценник, состав, окно кассы), `StoreLoader.js` (`next/dynamic`, `ssr: false`).
   Однотипные объекты — только через `useInstancedMesh` (`instancing.js`): матрицы заполняются при создании меша
 - `scripts/seed-orders.js` — `npm run seed:orders`: 120 демо-заказов за 30 дней (сессии `seed-orders-*`)
 - `lib/session.js` — id покупателя в cookie `bz_session` (только для Next.js)
@@ -48,6 +51,8 @@ Gemini (REST API), Stripe (REST API, тестовый режим).
 - `components/` — React-компоненты (в т.ч. 3D-зал)
 - `data/` — `schema.sql` (схема БД), `catalog.js` (стартовые категории, товары, скидки),
   `knowledge_schema.sql` (таблица RAG) и `knowledge/*.md` (доставка, возврат, магазин, рецепты)
+- `data/photos.js` + `data/photo-credits.json` — фото товаров (`public/products/*.webp`) с авторами и лицензиями;
+  новое фото — только со свободной лицензией и с записью в `photo-credits.json`. `npm run photos` — обновить фото в базе
 - `scripts/index.js` — `npm run index`: перестраивает RAG-индекс (`-- --force` — все векторы заново)
 - `scripts/seed.js` — `npm run seed`: пересоздаёт все таблицы и заливает каталог
   (удаляет корзины и заказы!)

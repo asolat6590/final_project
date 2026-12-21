@@ -152,7 +152,7 @@ function Debug() {
   return null;
 }
 
-const StoreScene = forwardRef(function StoreScene({ layout, mode, active, events, aim, selected, highlightedIds }, playerRef) {
+const StoreScene = forwardRef(function StoreScene({ layout, active, events, aim, selected, highlightedIds }, playerRef) {
   const guidePlacements = useMemo(
     () => layout.placements.filter((pl) => highlightedIds.includes(pl.product.id)),
     [layout, highlightedIds]
@@ -186,7 +186,7 @@ const StoreScene = forwardRef(function StoreScene({ layout, mode, active, events
 
       <Trail placements={guidePlacements} playerRef={playerRef} />
       <Debug />
-      <Player ref={playerRef} layout={layout} mode={mode} active={active} events={events} />
+      <Player ref={playerRef} layout={layout} active={active} events={events} />
     </>
   );
 });

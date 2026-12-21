@@ -42,6 +42,12 @@ export default function CatalogPage({ searchParams }) {
         <Suspense fallback={<CatalogSkeleton />}>
           <Catalog searchParams={searchParams} />
         </Suspense>
+        <p className="mt-12 text-center text-xs text-cocoa-400">
+          Фото товаров — со свободными лицензиями.{" "}
+          <Link href="/photos" className="underline underline-offset-2 hover:text-cocoa-600">
+            Источники фото
+          </Link>
+        </p>
       </div>
     </main>
   );

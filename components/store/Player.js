@@ -1,14 +1,13 @@
 "use client";
 
 // Игрок: камера на высоте глаз, плавная ходьба с разгоном и торможением, столкновения,
-// прицел по товарам. Два режима:
-//  • "lock"  — компьютер: WASD/стрелки + мышь через PointerLockControls;
-//  • "free"  — телефон (и компьютер без захвата мыши): тап по полу = идти туда, свайп = поворот головы.
+// прицел по товарам. Курсор не захватывается:
+//  • компьютер — тянуть мышью = смотреть (влево — налево), WASD/стрелки, клик по полу = идти туда, клик по товару = ценник;
+//  • телефон — свайп = поворот головы («тащим картинку»), тап по полу = идти туда, стрелки на экране.
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { PointerLockControls } from "@react-three/drei";
 import {
   CHECKOUT_ZONE_X,
   EYE_HEIGHT,
@@ -30,7 +29,7 @@ const MAX_PITCH = 1.35;
 const AIM_DISTANCE = 2.5; // товар «под прицелом», если ближе 2,5 м
 const TAP_DISTANCE = 6;
 const LOOK_TOUCH = 0.0048; // рад на пиксель свайпа
-const LOOK_MOUSE = 0.0036;
+const LOOK_MOUSE = 0.0042;
 
 const MOVE_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight"]);
 const damp = (k, dt) => 1 - Math.exp(-k * dt);
@@ -40,9 +39,8 @@ function isTyping(target) {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 }
 
-const Player = forwardRef(function Player({ layout, mode, active, events }, ref) {
+const Player = forwardRef(function Player({ layout, active, events }, ref) {
   const { camera, gl, raycaster } = useThree();
-  const controls = useRef(null);
   const s = useRef({
     x: START.x,
     z: START.z,
@@ -72,21 +70,8 @@ const Player = forwardRef(function Player({ layout, mode, active, events }, ref)
     camera.position.set(START.x, EYE_HEIGHT, START.z);
   }, [camera]);
 
-  // Команды снаружи: захват мыши, «проводить к товару».
+  // Команды снаружи: «проводить к товару», экранные стрелки.
   useImperativeHandle(ref, () => ({
-    // Захват мыши напрямую через canvas: PointerLockControls слушает pointerlockchange и сам включится.
-    // Возвращает Promise<boolean>: false — браузер отказал (например, страница во встроенном окне).
-    async lock() {
-      const el = gl.domElement;
-      if (!el.requestPointerLock) return false;
-      try {
-        await el.requestPointerLock();
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    unlock: () => controls.current?.unlock(),
     goTo(placement) {
       const stand = standPointFor(placement, s);
       const path = findPath(layout.grid, s, stand);
@@ -157,19 +142,9 @@ const Player = forwardRef(function Player({ layout, mode, active, events }, ref)
     };
   }, [active, s]);
 
-  // Клик при захваченной мыши — взять товар под прицелом.
+  // Перетаскивание (мышь, палец) и клики/тапы.
   useEffect(() => {
-    if (mode !== "lock") return;
-    const click = (e) => {
-      if (document.pointerLockElement && e.button === 0) eventsRef.current.onUse?.();
-    };
-    window.addEventListener("mousedown", click);
-    return () => window.removeEventListener("mousedown", click);
-  }, [mode]);
-
-  // Свайпы и тапы (режим free).
-  useEffect(() => {
-    if (mode !== "free" || !active) return;
+    if (!active) return;
     const el = gl.domElement;
     let down = null;
     const onDown = (e) => {
@@ -183,7 +158,8 @@ const Player = forwardRef(function Player({ layout, mode, active, events }, ref)
     };
     const onMove = (e) => {
       if (!down || e.pointerId !== down.id) return;
-      const k = down.type === "touch" ? LOOK_TOUCH : LOOK_MOUSE;
+      // Палец «тащит картинку» (свайп влево — смотрим вправо), мышь — как в играх: влево — смотрим налево.
+      const k = down.type === "touch" ? LOOK_TOUCH : -LOOK_MOUSE;
       if (!down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) down.moved = true;
       if (down.moved) {
         s.look.dx += (e.clientX - down.lx) * k;
@@ -239,7 +215,7 @@ const Player = forwardRef(function Player({ layout, mode, active, events }, ref)
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
     };
-  }, [mode, active, gl, camera, raycaster, layout, s]);
+  }, [active, gl, camera, raycaster, layout, s]);
 
   const forward = new THREE.Vector3();
 
@@ -366,17 +342,6 @@ const Player = forwardRef(function Player({ layout, mode, active, events }, ref)
 
   return (
     <>
-      {mode === "lock" && (
-        <PointerLockControls
-          ref={controls}
-          selector="#bz-no-autolock"
-          pointerSpeed={0.9}
-          minPolarAngle={Math.PI / 2 - MAX_PITCH}
-          maxPolarAngle={Math.PI / 2 + MAX_PITCH}
-          onLock={() => eventsRef.current.onLockChange?.(true)}
-          onUnlock={() => eventsRef.current.onLockChange?.(false)}
-        />
-      )}
       <mesh ref={marker} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
         <ringGeometry args={[0.16, 0.24, 32]} />
         <meshBasicMaterial color="#c8623e" transparent opacity={0.85} depthWrite={false} toneMapped={false} />

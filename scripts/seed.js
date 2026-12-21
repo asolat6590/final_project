@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { getSql } from "../lib/db.js";
 import { categories, products, discounts } from "../data/catalog.js";
+import { photoFor } from "../data/photos.js";
 
 const SHELVES = 3;
 const DAY = 24 * 60 * 60 * 1000;
@@ -61,7 +62,7 @@ async function seedCatalog() {
       return sql`INSERT INTO products
         (name, brand, category_id, price_uzs, unit, stock, description, composition, tags, image_url, shelf, slot)
         VALUES (${p.name}, ${p.brand}, ${categoryId}, ${p.price}, ${p.unit}, ${p.stock},
-                ${p.description}, ${p.composition}, ${p.tags}, ${`/placeholders/${p.category}.svg`},
+                ${p.description}, ${p.composition}, ${p.tags}, ${photoFor(p.name) ?? `/placeholders/${p.category}.svg`},
                 ${p.shelf}, ${p.slot})
         RETURNING id, name`;
     })

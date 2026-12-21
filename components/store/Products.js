@@ -1,14 +1,16 @@
 "use client";
 
-// Товары на полках: тысячи простых фигур через InstancedMesh — по одному мешу на (фигура × этикетка).
+// Товары на полках через InstancedMesh — по одному мешу на (фигура × картинка).
+// Упаковки с фото на белом фоне — вырезанные картинки в реальный размер (как в каталоге),
+// свежее мясо — в лотках с фото сверху, фрукты и овощи — горкой в ящиках.
 // Плюс ящики для фруктов и короба развеса, ценники одним мешем из атласа.
 
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import { RACK } from "./layout";
-import { facingsFor, shapeFor } from "./shapes";
-import { loadLabelTextures, priceTagAtlas } from "./textures";
+import { TRAY, facingsFor, lookFor } from "./shapes";
+import { loadProductImages, priceTagAtlas } from "./textures";
 import { BoxInstances } from "./Hall";
 import { useInstancedMesh } from "./instancing";
 
@@ -17,25 +19,30 @@ const GEOMETRY = {
   bin: () => new THREE.BoxGeometry(1, 1, 1),
   cylinder: () => new THREE.CylinderGeometry(0.5, 0.5, 1, 14),
   sphere: () => new THREE.SphereGeometry(0.5, 10, 7),
+  card: () => new THREE.PlaneGeometry(1, 1),
 };
 const TEXTURED = new Set(["dairy", "grocery", "drinks", "sweets"]);
 
-function InstancedGroup({ shape, map, items }) {
+function InstancedGroup({ shape, map, cutout, items }) {
   const geometry = useMemo(() => GEOMETRY[shape](), [shape]);
-  const material = useMemo(() => new THREE.MeshLambertMaterial({ color: "#ffffff", map: map ?? null }), [map]);
+  // Вырезанная упаковка: прозрачный фон отбрасываем (alphaTest), без сортировки прозрачных.
+  const material = useMemo(
+    () => new THREE.MeshLambertMaterial({ color: "#ffffff", map: map ?? null, alphaTest: cutout ? 0.5 : 0 }),
+    [map, cutout]
+  );
   const mesh = useInstancedMesh(geometry, material, items);
   return <primitive object={mesh} />;
 }
 
-/** Все товары зала. Пересчитывается, только если поменялись товары (цены/остатки). */
+/** Все товары зала. Пересчитывается, если поменялись товары (цены/остатки) или догрузились фото. */
 export default function Products({ layout }) {
   const gl = useThree((s) => s.gl);
-  const [labels, setLabels] = useState(null);
+  const [images, setImages] = useState(null);
 
   const urls = useMemo(() => [...new Set(layout.placements.map((p) => p.product.imageUrl).filter(Boolean))], [layout]);
   useEffect(() => {
     let alive = true;
-    loadLabelTextures(gl, urls).then((m) => alive && setLabels(m));
+    loadProductImages(gl, urls).then((m) => alive && setImages(m));
     return () => {
       alive = false;
     };
@@ -46,14 +53,73 @@ export default function Products({ layout }) {
     const crates = [];
     const tint = new THREE.Color();
     const white = new THREE.Color("#ffffff");
+    const group = (shape, kind, map) => {
+      const key = `${shape}|${kind}|${map?.uuid ?? ""}`;
+      if (!groups.has(key)) groups.set(key, { key, shape, map, cutout: kind === "cut", items: [] });
+      return groups.get(key).items;
+    };
     for (const pl of layout.placements) {
       const { product } = pl;
-      const look = shapeFor(product);
-      const textured = TEXTURED.has(product.category.slug) && (look.shape === "box" || look.shape === "cylinder");
-      const key = `${look.shape}|${textured ? product.imageUrl : ""}`;
-      if (!groups.has(key)) groups.set(key, { shape: look.shape, url: textured ? product.imageUrl : null, items: [] });
-      const list = groups.get(key).items;
+      const image = product.imageUrl ? images?.get(product.imageUrl) : null;
+      const look = lookFor(product, image);
       const facings = facingsFor(look, pl.x1 - pl.x0, product.stock);
+
+      if (look.shape === "card") {
+        // Упаковка как на фото, с объёмом: силуэт повторяется слоями на всю толщину товара.
+        // Спереди — само фото, внутренние слои темнее: сбоку они складываются в боковую стенку.
+        // У бутылок и пакетов передний и задний слои уже среднего — получается скруглённый бок.
+        const list = group("card", "cut", image.cutout.texture);
+        const depth = look.size[2];
+        const layers = Math.max(5, Math.min(18, Math.round(depth / 0.0055) + 1));
+        for (const side of [1, -1]) {
+          const front = pl.z + side * (RACK.depth / 2 - 0.03);
+          for (const f of facings) {
+            // Второй ряд чуть сдвинут вбок — видно, что товар стоит в глубину.
+            const shift = f.z ? f.s[0] * 0.18 : 0;
+            for (let k = 0; k < layers; k++) {
+              const t = k / (layers - 1);
+              const width = look.round ? 0.84 + 0.16 * Math.sin(Math.PI * t) : 1;
+              const height = look.round ? 0.97 + 0.03 * Math.sin(Math.PI * t) : 1;
+              list.push({
+                p: [pl.xc + f.x + shift * side, pl.y + (f.s[1] * height) / 2, front - side * (0.02 + f.z + t * depth)],
+                s: [f.s[0] * width, f.s[1] * height, 1],
+                ry: side > 0 ? 0 : Math.PI,
+                c: k === 0 ? (f.z ? "#e9e4dc" : "#ffffff") : k === layers - 1 ? "#d9d2c8" : "#a99f93",
+              });
+            }
+          }
+        }
+        continue;
+      }
+
+      if (look.shape === "tray") {
+        // Лоток с мясом, наклонён к покупателю; сверху фото под плёнкой.
+        const trays = group("box", "tray");
+        const tops = image ? group("card", "photo", image.photo) : null;
+        const [w, h, d] = look.size;
+        const lift = Math.sin(TRAY.tilt) * (d / 2);
+        for (const side of [1, -1]) {
+          const front = pl.z + side * (RACK.depth / 2 - 0.03);
+          for (const f of facings) {
+            const z = front - side * (d / 2 + 0.03);
+            const y = pl.y + h / 2 + lift;
+            const ry = side > 0 ? 0 : Math.PI;
+            trays.push({ p: [pl.xc + f.x, y, z], s: [w, h, d], rx: TRAY.tilt, ry, c: "#f4f1ea" });
+            if (tops) {
+              // Верх лотка: та же точка, сдвиг на половину высоты по нормали верхней грани.
+              const ny = Math.cos(TRAY.tilt) * (h / 2 + 0.002);
+              const nz = Math.sin(TRAY.tilt) * (h / 2 + 0.002) * side;
+              tops.push({ p: [pl.xc + f.x, y + ny, z + nz], s: [w * 0.9, d * 0.86, 1], rx: TRAY.tilt - Math.PI / 2, ry, c: "#ffffff" });
+            } else {
+              trays.push({ p: [pl.xc + f.x, y + 0.012, z], s: [w * 0.85, h, d * 0.8], rx: TRAY.tilt, ry, c: look.color });
+            }
+          }
+        }
+        continue;
+      }
+
+      const textured = TEXTURED.has(product.category.slug) && (look.shape === "box" || look.shape === "cylinder");
+      const list = group(look.shape, textured ? "label" : "", textured ? image?.photo : null);
       const baseColor = textured ? tint.set(look.color).lerp(white, 0.08).getHexString() : look.color.replace("#", "");
 
       for (const side of [1, -1]) {
@@ -95,7 +161,7 @@ export default function Products({ layout }) {
       }
     }
     return { groups: [...groups.values()], crates };
-  }, [layout]);
+  }, [layout, images]);
 
   // Ценники: один меш, у каждого прямоугольника свои UV в атласе.
   const tags = useMemo(() => {
@@ -134,7 +200,7 @@ export default function Products({ layout }) {
     <group>
       <BoxInstances boxes={crates} />
       {groups.map((g) => (
-        <InstancedGroup key={`${g.shape}|${g.url}`} shape={g.shape} items={g.items} map={g.url ? labels?.get(g.url) : null} />
+        <InstancedGroup key={g.key} shape={g.shape} items={g.items} map={g.map} cutout={g.cutout} />
       ))}
       <mesh geometry={tags.geometry}>
         <meshBasicMaterial map={tags.texture} toneMapped={false} />

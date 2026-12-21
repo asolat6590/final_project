@@ -1,8 +1,9 @@
-// Текстуры, нарисованные на <canvas>: пол, таблички, ценники, этикетки из image_url.
+// Текстуры, нарисованные на <canvas>: пол, таблички, ценники, фото товаров из image_url.
 // Шрифты — те же, что на сайте (Onest и Literata), без загрузки шрифтов для three.js.
 
 import * as THREE from "three";
 import { formatUzs } from "@/lib/tools/pricing";
+import { cutOutProduct } from "./cutout";
 
 export function siteFonts() {
   const style = getComputedStyle(document.body);
@@ -188,17 +189,37 @@ export function priceTagAtlas(gl, products) {
   return { texture: finish(c, gl), cells };
 }
 
-/** Этикетки из image_url (SVG-заглушки категорий) → CanvasTexture. */
-export function loadLabelTextures(gl, urls) {
+const PHOTO = 256; // фото товара целиком (обёртка старых фигур, верх лотка с мясом)
+const CUT = 384; // вырезанный товар: в зале подходим близко
+
+/**
+ * Фото товаров из image_url → текстуры.
+ * Map url → { photo: Texture, cutout: { texture, aspect } | null }.
+ * cutout есть, если на фото товар на однотонном светлом фоне (как в каталоге): тогда фон прозрачный.
+ */
+export function loadProductImages(gl, urls) {
   return Promise.all(
     urls.map(
       (url) =>
         new Promise((resolve) => {
           const img = new Image();
           img.onload = () => {
-            const [c, ctx] = canvas(256, 256);
-            ctx.drawImage(img, 0, 0, 256, 256);
-            resolve([url, finish(c, gl)]);
+            const [pc, pctx] = canvas(PHOTO, PHOTO);
+            pctx.drawImage(img, 0, 0, PHOTO, PHOTO);
+            let cutout = null;
+            if (!url.endsWith(".svg")) {
+              const [cc, cctx] = canvas(CUT, CUT);
+              cctx.drawImage(img, 0, 0, CUT, CUT);
+              const data = cctx.getImageData(0, 0, CUT, CUT);
+              const box = cutOutProduct(data.data, CUT, CUT);
+              if (box) {
+                cctx.putImageData(data, 0, 0);
+                const [oc, octx] = canvas(box.w, box.h);
+                octx.drawImage(cc, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+                cutout = { texture: finish(oc, gl), aspect: box.w / box.h };
+              }
+            }
+            resolve([url, { photo: finish(pc, gl), cutout }]);
           };
           img.onerror = () => resolve([url, null]);
           img.src = url;
