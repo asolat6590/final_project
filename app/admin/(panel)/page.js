@@ -20,7 +20,15 @@ export default function OverviewPage() {
   return (
     <>
       <PageTitle title="Обзор" accent="продаж">
-        <span className="text-sm text-cocoa-500">Оплаченные заказы · время Ташкента</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-cocoa-500">Оплаченные заказы · время Ташкента</span>
+          <Link
+            href="/admin/assistant"
+            className="rounded-full bg-sage-700 px-4 py-2 text-sm font-semibold text-cream-50 shadow-soft transition hover:-translate-y-0.5 hover:bg-sage-800"
+          >
+            Спросить ИИ-аналитика →
+          </Link>
+        </div>
       </PageTitle>
       <Suspense fallback={<OverviewSkeleton />}>
         <Overview />

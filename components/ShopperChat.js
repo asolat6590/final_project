@@ -3,9 +3,10 @@
 // Плавающий чат с ИИ-помощником покупателя (POST /api/agent/shopper).
 // История — в sessionStorage (живёт, пока открыта вкладка), отправляем последние 10 сообщений.
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatQuantity } from "@/lib/tools/pricing";
 import { useCart } from "./CartProvider";
+import MessageText from "./ChatText";
 
 const STORAGE_KEY = "bz_shopper_chat";
 const MAX_HISTORY = 10;
@@ -35,18 +36,6 @@ function chipsFrom(actions = []) {
     }
   }
   return chips;
-}
-
-// Минимальная разметка: **жирный** и переносы строк.
-function MessageText({ text }) {
-  return text.split("\n").map((line, i) => (
-    <Fragment key={i}>
-      {i > 0 && <br />}
-      {line.split(/(\*\*[^*]+\*\*)/g).map((part, j) =>
-        part.startsWith("**") && part.endsWith("**") ? <strong key={j}>{part.slice(2, -2)}</strong> : part
-      )}
-    </Fragment>
-  ));
 }
 
 const CHIP_STYLES = {

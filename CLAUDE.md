@@ -22,6 +22,11 @@ Gemini (REST API), Stripe (REST API, тестовый режим).
   `lib/tools/knowledge.js` — RAG: `rebuildIndex()`, `searchKnowledge(query, topK)`; векторы в Neon (pgvector,
   `knowledge_chunks`). В чанки товаров цены не кладём — они подставляются из базы при поиске.
 - `lib/tools/views.js` — компактные ответы для ИИ (товар, корзина, скидки, знания): общие для MCP и агентов
+- `lib/agents/gemini.js` — общий цикл агентов (`runAgent`: вызов Gemini, повторы, запасная модель, function calling, `AgentError`);
+  агент = { systemPrompt, tools, handlers, isUserError }. Новый агент — только через него, без копии цикла.
+- `lib/agents/analyst.js` — ИИ-аналитик владельца (до 8 шагов): продажи и сравнение периодов, топ, отделы, прогноз остатков
+  (`getStockForecast`), заказы, скидки; меняет магазин (`create_discount`, `disable_discount`, `set_stock`) только с `confirmed: true`
+  после явного «да». Маршрут `app/api/agent/analyst` (только после входа в админку), чат — `components/admin/AnalystChat.js`, страница `/admin/assistant`
 - `lib/agents/shopper.js` — помощник покупателя (Gemini function calling, до 6 шагов с инструментами);
   маршрут `app/api/agent/shopper`, чат — `components/ShopperChat.js`. Корзину агент берёт только из cookie
   покупателя; товары из `locate_product`/`add_to_cart` чат передаёт в `guideTo()` (подсветка и дорожка в 3D-зале); удаление — только с `confirmed: true` после явного «да»

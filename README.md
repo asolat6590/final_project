@@ -65,10 +65,24 @@ npm run index -- --force # пересчитать все векторы
 Перед удалением товара из корзины он переспрашивает.
 
 - Код агента: `lib/agents/shopper.js`. Это Gemini с function calling, до 6 шагов с инструментами из `lib/tools/`.
+  Общий цикл обоих агентов (вызов модели, повторы, запасная модель) — `lib/agents/gemini.js`.
 - API: `POST /api/agent/shopper` с телом `{ message, history }`, где `history` — до 10 последних сообщений.
   Ответ: `{ reply, actions, cartChanged }`. По `actions` интерфейс показывает плашки
   «Добавлено в корзину: …» и подсвечивает товары.
 - История чата хранится в `sessionStorage` вкладки, это последние 10 сообщений.
+
+## ИИ-аналитик владельца
+
+Раздел «ИИ-аналитик» в админке (`/admin/assistant`, кнопка есть и на «Обзоре»). Владелец спрашивает обычными словами:
+«как прошла неделя по сравнению с прошлой?», «что скоро закончится?», «какой отдел приносит больше выручки?».
+Аналитик отвечает только цифрами из базы и даёт советы. По просьбе он создаёт или выключает скидку и меняет остаток,
+но сначала описывает, что сделает, и выполняет только после явного «да».
+
+- Код агента: `lib/agents/analyst.js`, до 8 шагов с инструментами: `get_sales_summary` (с прошлым периодом для сравнения),
+  `get_sales_by_day`, `get_top_products`, `get_sales_by_category`, `get_stock_forecast` (на сколько дней хватит товара
+  при нынешнем темпе продаж), `search_products`, `list_discounts`, `list_orders`, `create_discount`, `disable_discount`, `set_stock`.
+- API: `POST /api/agent/analyst` с телом `{ message, history }`, только после входа в админку (иначе 401).
+  Ответ: `{ reply, actions, changed }`. Если `changed`, страница админки обновляет данные.
 
 ## Оплата (Stripe Checkout, тестовый режим)
 
@@ -137,9 +151,11 @@ American Express тоже поддерживается. Минимальная �
   создаётся сама), отдаются по `/api/images/:id` с долгим кешем; заменённое фото удаляется. Внешние ссылки на картинки не принимаются.
 - **Скидки** — создать, изменить, выключить (запись остаётся в истории).
 - **Заказы** — фильтр по статусу, поиск по номеру, состав заказа.
+- **ИИ-аналитик** — чат с агентом по продажам, остаткам и скидкам (см. ниже).
 
 Статистика — функции `lib/tools/stats.js` (для агента-аналитика тоже): `getSalesSummary(from, to)`,
-`getSalesByDay(days)`, `getTopProducts(limit, from, to)`, `getSalesByCategory(from, to)`, `getLowStock(threshold)`.
+`getSalesByDay(days)`, `getTopProducts(limit, from, to)`, `getSalesByCategory(from, to)`, `getLowStock(threshold)`,
+`getStockForecast({ days, coverDays })`, `tashkentPeriod({ days, dateFrom, dateTo })`.
 Считаются только оплаченные заказы, дни — по времени Ташкента.
 
 Демо-данные для графиков: `npm run seed:orders` — 120 оплаченных заказов за последние 30 дней
